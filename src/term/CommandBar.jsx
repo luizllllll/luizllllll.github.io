@@ -14,8 +14,10 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
   const input = useRef(null)
   const out = useRef(null)
 
+  // Lista usada pelo autocompletar (tecla Tab).
   const commands = [...tabs.map((t) => `./${t.id}`), 'help', 'ls', 'whoami', 'open', 'cert', 'github', 'email', 'date', 'clear', 'matrix', 'man']
 
+  // Atalho: apertar "/" em qualquer lugar da página foca a linha de comando.
   useEffect(() => {
     const onKey = (e) => {
       const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName)
@@ -39,8 +41,12 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
     return () => clearTimeout(t)
   }, [log])
 
+  // Escreve uma resposta na tela. slice(-30) guarda só as 30 últimas para não acumular.
   const print = (cmd, lines) => setLog((l) => [...l.slice(-30), { cmd, lines }])
 
+  // Executa o comando digitado, passo a passo:
+  // 1) limpa o texto   2) separa nome e argumentos ("open 2" -> "open" + ["2"])
+  // 3) se for nome de aba, abre a aba   4) senão, o switch decide o que fazer
   const run = (raw) => {
     const cmd = raw.trim()
     if (!cmd) return
@@ -55,6 +61,7 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
       onTab(tab.id, true)
       return print(cmd, [`abrindo ${tab.id}...`])
     }
+    // switch = um "se" com várias opções. Cada case é um comando.
     switch (word) {
       case 'help':
         return print(cmd, [
@@ -106,6 +113,7 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
         return print(cmd, matrix(args))
       case 'clear':
         return setLog([])
+      // Easter egg :)
       case 'sudo':
         return print(cmd, ['permissão negada: aqui só o Luiz tem root ;)'])
       default:
@@ -115,6 +123,7 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
 
   // matrix speed 2 · matrix density 0.5 · matrix intensity 0.15 · matrix color #00e5ff · matrix on|off|reset
   const matrix = ([key, val]) => {
+    // Mínimo e máximo de cada opção. Math.min/Math.max seguram o valor dentro do limite.
     const LIMITS = { speed: [0.1, 4], density: [0.2, 3], intensity: [0.02, 0.4] }
     if (!key || key === 'help' || key === 'status')
       return [
@@ -142,6 +151,7 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
     return [`${key}: ${v}`]
   }
 
+  // Teclas especiais no campo: ↑/↓ anda no histórico, Tab completa, Esc fecha.
   const onKeyDown = (e) => {
     if (e.key === 'ArrowUp' && hist.length) {
       e.preventDefault()
@@ -183,6 +193,7 @@ export default function CommandBar({ tabs, log, setLog, onTab, onOpen, onCert, o
           ))}
         </div>
       )}
+      {/* Apertar Enter dispara o onSubmit -> run() executa o comando. */}
       <form
         className="t-cmdform"
         onSubmit={(e) => {

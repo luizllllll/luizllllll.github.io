@@ -12,6 +12,7 @@ export default function SystemMonitor({ explored }) {
     let frames = 0
     let t0 = performance.now()
     const start = t0
+    // Conta quantos quadros passam a cada 0,5s -> isso é o FPS. Guarda os 30 últimos para o gráfico.
     const loop = (t) => {
       frames += 1
       if (t - t0 >= 500) {
@@ -34,6 +35,7 @@ export default function SystemMonitor({ explored }) {
 
   const cur = fps.at(-1) ?? 0
   const max = Math.max(60, ...fps)
+  // Transforma os FPS em pontos (x,y) para desenhar o gráfico com SVG <polyline>.
   const pts = fps.map((v, i) => `${(i / 29) * 100},${30 - (v / max) * 28}`).join(' ')
   const mm = String(Math.floor(up / 60)).padStart(2, '0')
   const ss = String(up % 60).padStart(2, '0')

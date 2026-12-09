@@ -34,6 +34,7 @@ export type MatrixRainProps = {
 }
 
 const GLYPHS = '0101011001ABCDEF0123456789{}[]()<>/\\=+-*;:$#&|_~λ'
+// 3 camadas: quanto mais ao fundo, menor, mais lenta e mais apagada -> sensação de profundidade.
 const LAYERS = [
   { scale: 0.62, speed: 0.5, alpha: 0.4, share: 0.5 }, // fundo
   { scale: 0.8, speed: 0.75, alpha: 0.7, share: 0.32 },
@@ -41,6 +42,7 @@ const LAYERS = [
 ]
 const RING = 64 // símbolos guardados por gota (repetem pela coluna)
 
+// Cada "gota" é uma coluna de caracteres caindo.
 type Drop = {
   x: number
   head: number // posição da cabeça, em linhas (fracionária)
@@ -59,6 +61,8 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
+// Truque de desempenho: desenha todos os caracteres UMA vez numa imagem (atlas).
+// Depois, a cada quadro, só copia o pedaço certo (drawImage), que é bem mais rápido que escrever texto.
 function makeAtlas(size: number, color: string, blur: number): HTMLCanvasElement {
   const cell = Math.ceil(size * 1.25)
   const c = document.createElement('canvas')
@@ -123,7 +127,9 @@ export default function MatrixRain({
       d.wobble = rand(0, Math.PI * 2)
     }
 
+    // Monta tudo do zero: tamanho do canvas, atlas e gotas. Roda no início e quando a janela muda de tamanho.
     const build = () => {
+      // dpr = densidade da tela. Em tela de alta resolução desenha maior para não ficar borrado (máx. 2 para não pesar).
       dpr = Math.min(window.devicePixelRatio || 1, 2)
       W = canvas.clientWidth
       H = canvas.clientHeight
@@ -159,6 +165,7 @@ export default function MatrixRain({
       })
     }
 
+    // Desenha UM quadro. dt = tempo desde o quadro anterior, em segundos.
     const draw = (dt: number, time: number) => {
       const { speed: rawSpd, intensity: inten, interactive: rawInter } = live.current
       const spd = reduce ? rawSpd * 0.35 : rawSpd
@@ -179,8 +186,10 @@ export default function MatrixRain({
         const A = atlases[d.layer]
         const L = LAYERS[d.layer]
         const step = A.step
+        // velocidade × tempo = distância. Como usa dt, a velocidade é igual em tela de 60Hz ou 144Hz.
         // velocidade levemente "respirando" para não parecer mecânico
         d.head += d.v * spd * dt * (1 + 0.18 * Math.sin(time * 0.0006 + d.wobble))
+        // A gota saiu por baixo da tela? Recomeça lá em cima.
         if ((d.head - d.len) * step > H) {
           spawn(d, true)
           continue
@@ -201,6 +210,7 @@ export default function MatrixRain({
           let a = L.alpha * inten * (k === 0 ? 1 : 0.85 * fade * fade)
           let x = d.x
 
+          // Efeito do mouse: perto do cursor o caractere brilha mais e se afasta um pouquinho.
           if (mx > -1e3) {
             const dx = x - mx
             const dy = y - my
@@ -241,6 +251,7 @@ export default function MatrixRain({
 
     let raf = 0
     let last = performance.now()
+    // O loop da animação: requestAnimationFrame chama esta função a cada quadro (~60 vezes por segundo).
     const loop = (t: number) => {
       raf = requestAnimationFrame(loop)
       const dt = Math.min((t - last) / 1000, 0.1)
@@ -250,6 +261,7 @@ export default function MatrixRain({
     raf = requestAnimationFrame(loop)
 
     const onResize = () => build()
+    // Refaz o desenho quando o tamanho da tela muda.
     const ro = new ResizeObserver(onResize)
     ro.observe(canvas)
 
@@ -280,6 +292,7 @@ export default function MatrixRain({
       document.addEventListener('pointerleave', onLeave)
     }
 
+    // Limpeza: quando o componente sai da tela, para a animação e remove os eventos.
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
@@ -289,6 +302,7 @@ export default function MatrixRain({
     }
   }, [color, fontSize, density])
 
+  // position fixed + pointerEvents none: fica atrás de tudo e não atrapalha os cliques.
   return (
     <canvas
       ref={ref}

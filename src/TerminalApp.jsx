@@ -11,6 +11,8 @@ import { RAIN_DEFAULT } from './term/rain'
 
 // Portfólio no estilo "dashboard de terminal". A versão antiga (partículas) está em AppParticulas.jsx.
 
+// Lista das abas. Quer uma aba nova? É só adicionar um item aqui.
+// alias = outros nomes que funcionam na linha de comando (ex.: "projetos" abre projects).
 const TABS = [
   { id: 'about', icon: 'home', alias: ['home', 'sobre'] },
   { id: 'projects', icon: 'code', alias: ['projetos'] },
@@ -20,6 +22,9 @@ const TABS = [
   { id: 'contact', icon: 'mail', alias: ['contato'] },
 ]
 
+// Lê o # da URL e descobre o que abrir:
+//   #/projects          -> aba projects
+//   #/trabalho/pokereact -> abre o projeto PokéReact
 function readHash() {
   const h = window.location.hash
   const proj = h.match(/^#\/trabalho\/(.+)$/)
@@ -28,6 +33,8 @@ function readHash() {
   return { tab: TABS.some((t) => t.id === tab?.[1]) ? tab[1] : null }
 }
 
+// Hook próprio do relógio: atualiza a hora a cada 1s (setInterval)
+// e desliga o timer quando sai da tela (clearInterval, no return).
 function useNow() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -38,7 +45,10 @@ function useNow() {
   return now.toLocaleString('sv-SE', { timeZone: profile.timeZone })
 }
 
+// O "cérebro" do site: guarda o estado e decide o que aparece na tela.
 export default function TerminalApp() {
+  // useState = a memória do componente. Mudou o valor? O React redesenha a tela sozinho.
+  // Cada linha abaixo é uma coisa que o site precisa lembrar (aba, projeto, certificado aberto...).
   const [tab, setTab] = useState(() => readHash().tab ?? 'about')
   const [slug, setSlug] = useState(() => readHash().slug ?? null)
   const [cert, setCert] = useState(null)
@@ -49,6 +59,7 @@ export default function TerminalApp() {
   const tabRefs = useRef({})
   const now = useNow()
 
+  // Escuta quando o # da URL muda (ex.: botão VOLTAR do navegador) e atualiza a tela.
   useEffect(() => {
     const onHash = () => {
       const h = readHash()
@@ -59,6 +70,8 @@ export default function TerminalApp() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
+  // Troca de aba: muda o estado, marca como visitada e atualiza o # da URL.
+  // useCallback = guarda a mesma função entre renderizações (não recria à toa).
   const goTab = useCallback((id, fromCommand) => {
     setTab(id)
     setVisited((v) => new Set(v).add(id))
@@ -67,6 +80,7 @@ export default function TerminalApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
+  // Abrir projeto = só mudar o # da URL. O listener de hashchange lá em cima faz o resto.
   const openProject = useCallback((s) => {
     window.location.hash = `/trabalho/${s}`
   }, [])
@@ -89,10 +103,12 @@ export default function TerminalApp() {
     tabRefs.current[TABS[j].id]?.focus()
   }
 
+  // % explorado = abas visitadas ÷ total de abas × 100 (aparece no system.monitor).
   const explored = Math.round((visited.size / TABS.length) * 100)
 
   return (
     <>
+      {/* && funciona como "se": se o fundo estiver ligado, desenha o MatrixRain. */}
       {rain.on && <MatrixRain speed={rain.speed} density={rain.density} intensity={rain.intensity} color={rain.color} />}
       <div className="t-app">
         <header className="t-titlebar">
@@ -150,7 +166,9 @@ export default function TerminalApp() {
           </aside>
         </div>
 
+        {/* As abas. role e aria-* avisam o leitor de tela que isto é um conjunto de abas. */}
         <nav className="t-tabs" role="tablist" aria-label="Seções" onKeyDown={onTabKey}>
+          {/* .map() transforma a lista TABS em botões: um botão por aba. */}
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -173,7 +191,9 @@ export default function TerminalApp() {
           ))}
         </nav>
 
+        {/* key={tab}: trocou de aba, o React recria o conteúdo e a animação de entrada roda de novo. */}
         <main id="t-tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="t-content" key={tab}>
+          {/* Só a aba ativa aparece na tela. */}
           {tab === 'about' && <About onOpen={openProject} onTab={goTab} explored={explored} onSkill={setSkill} />}
           {tab === 'projects' && <Projects onOpen={openProject} />}
           {tab === 'skills' && <Skills onSkill={setSkill} />}
@@ -185,6 +205,7 @@ export default function TerminalApp() {
         <CommandBar tabs={TABS} log={log} setLog={setLog} rain={rain} setRain={setRain} onTab={goTab} onOpen={openProject} onCert={setCert} onSkill={setSkill} />
       </div>
 
+      {/* Janelas por cima (modais): só aparecem quando tem algo selecionado. */}
       {skill && (
         <SkillInfo
           label={skill}

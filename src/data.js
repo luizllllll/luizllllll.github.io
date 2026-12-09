@@ -1,6 +1,7 @@
 // Edite este arquivo para trocar todo o conteúdo do portfólio.
 // Mídia: coloque imagens/vídeos em /public e referencie como "/meu-arquivo.webm".
 
+// Seus dados pessoais. São usados em vários lugares do site.
 export const profile = {
   name: 'Luiz Felipe',
   fullName: 'Luiz Felipe Fonseca Cunha',
@@ -33,6 +34,8 @@ export const certificates = [
   { code: 'F92B1EJL4F5E', name: 'Learn Tailwind CSS', org: 'Scrimba', area: 'Front-end' },
   { code: 'PL1HAXKJO3J6', name: 'Python Basics', org: 'University of Michigan', area: 'Python' },
   { code: 'SRA9LOV7THUM', name: 'Data Collection and Processing with Python', org: 'University of Michigan', area: 'Python' },
+// .map() completa cada certificado sozinho: monta o link de verificação, a imagem e o PDF
+// a partir do código. Assim cada um só precisa de code, name, org e area.
 ].map((c) => ({
   ...c,
   date: '03/12/2026',

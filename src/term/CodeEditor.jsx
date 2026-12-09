@@ -57,9 +57,11 @@ const FILES = [
   },
 ]
 
+// Regex do destaque de cores. Cada parte entre ( ) acha um tipo: comentário, texto, palavra-chave, tag e número.
 const KW = /\b(class|def|return|self|import|from|export|default|function|const|let|in)\b/
 const TOKEN = /(#[^\n]*$|\/\/[^\n]*$)|("[^"]*"|'[^']*')|\b(class|def|return|self|import|from|export|default|function|const|let)\b|(<\/?[A-Za-z]+|\/?>)|(\b\d+\b)/g
 
+// Pinta a linha: acha cada pedaço com a regex e embrulha num <span> com a classe da cor (tk-kw, tk-str...).
 function highlight(line, md) {
   if (md) {
     if (line.startsWith('#')) return <span className="tk-kw">{line}</span>

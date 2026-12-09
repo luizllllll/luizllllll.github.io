@@ -8,6 +8,8 @@ import SystemMonitor from './SystemMonitor'
 const sobre = blocks.find((b) => b.title === 'sobre')
 const github = profile.links.find((l) => l.label === 'GitHub')
 
+// Efeito de digitação: a cada 18ms soma 1 letra (n) e mostra text.slice(0, n).
+// Se a pessoa desligou as animações no sistema, já começa com o texto inteiro.
 function Typed({ text, speed = 18 }) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const [n, setN] = useState(reduce ? text.length : 0)
@@ -24,6 +26,7 @@ function Typed({ text, speed = 18 }) {
   )
 }
 
+// Cartão de projeto. preventDefault impede o link de recarregar a página; quem abre o projeto é o onOpen.
 export function ProjectCard({ p, onOpen, compact }) {
   return (
     <a
@@ -204,6 +207,7 @@ export function About({ onOpen, onTab, explored, onSkill }) {
 }
 
 /* ---------- ./projects ---------- */
+// Filtro por tag: new Set() tira as repetidas e filter() mostra só os projetos com a tag escolhida.
 export function Projects({ onOpen }) {
   const [tag, setTag] = useState('todos')
   const tags = useMemo(() => ['todos', ...new Set(projects.flatMap((p) => p.tags))], [])
@@ -230,6 +234,7 @@ export function Projects({ onOpen }) {
 }
 
 /* ---------- ./skills ---------- */
+// Grupos da aba skills. Os nomes precisam bater com os labels do data.js.
 const GROUPS = [
   { name: 'design', desc: 'Interfaces, protótipos e fluxos.', items: ['Figma'] },
   { name: 'front-end', desc: 'Do layout ao componente no ar.', items: ['React', 'JavaScript', 'HTML', 'CSS', 'Tailwind'] },
@@ -255,6 +260,7 @@ export function Skills({ onSkill }) {
 }
 
 /* ---------- ./certifications ---------- */
+// Filtro por área. Clicar num certificado chama onView(i) e o TerminalApp abre o CertViewer.
 export function Certifications({ onView }) {
   const [area, setArea] = useState('todas')
   const areas = ['todas', ...new Set(certificates.map((c) => c.area))]
@@ -316,11 +322,13 @@ export function Education({ onTab }) {
 }
 
 /* ---------- ./contact ---------- */
+// Contato sem servidor: o formulário monta um link mailto: e abre o app de email da pessoa.
 export function Contact() {
   const [copied, setCopied] = useState(false)
   const [nome, setNome] = useState('')
   const [msg, setMsg] = useState('')
 
+  // Copia o email (navigator.clipboard). Se o navegador bloquear, cai no catch e abre o email.
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email)
@@ -331,6 +339,7 @@ export function Contact() {
     }
   }
 
+  // encodeURIComponent deixa o texto seguro para ir dentro do link (espaços, acentos...).
   const send = (e) => {
     e.preventDefault()
     const subject = encodeURIComponent(`Contato pelo portfólio${nome ? ` — ${nome}` : ''}`)

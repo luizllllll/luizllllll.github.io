@@ -7,9 +7,11 @@ export default function CertViewer({ index, onChange, onClose }) {
   const cert = certificates[index]
   const closeBtn = useRef(null)
   const n = certificates.length
+  // % n faz dar a volta: depois do último vem o primeiro (e antes do primeiro, o último).
   const prev = () => onChange((index - 1 + n) % n)
   const next = () => onChange((index + 1) % n)
 
+  // Ao abrir, o foco vai para o botão fechar (ajuda quem navega pelo teclado).
   useEffect(() => {
     closeBtn.current?.focus()
   }, [])
@@ -24,6 +26,7 @@ export default function CertViewer({ index, onChange, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [index, n, onChange, onClose])
 
+  // Clicar no fundo escuro fecha. stopPropagation impede que um clique DENTRO da caixa feche também.
   return (
     <div className="t-viewer" role="dialog" aria-modal="true" aria-label={cert.name} onClick={onClose}>
       <div className="t-viewer-box" onClick={(e) => e.stopPropagation()}>

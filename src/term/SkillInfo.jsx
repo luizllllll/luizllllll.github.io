@@ -8,6 +8,7 @@ import { skillLinks } from './skillLinks'
 export default function SkillInfo({ label, onChange, onClose, onOpen, onCert }) {
   const i = skills.findIndex((s) => s.label === label)
   const skill = skills[i]
+  // Descobre sozinho quais projetos e certificados usam esta skill (ver skillLinks.js).
   const links = skillLinks(skill)
   const closeBtn = useRef(null)
   const [n, setN] = useState(0)
